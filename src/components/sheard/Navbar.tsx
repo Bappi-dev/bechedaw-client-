@@ -171,7 +171,7 @@ function Navbar({ user = null, onLogout }: NavbarProps) {
               <Button className="font-bold text-md" render={<Link href="/login" />} variant="ghost">
                 Log in
               </Button>
-              <Button className="rounded-full text-md bg-green-600 font-bold py-2 px-5" render={<Link href="/register" />}>
+              <Button className="rounded-full text-md bg-green-600 font-bold py-2 px-5" render={<Link href="/sign-up" />}>
                 Register
               </Button>
             </>
@@ -220,7 +220,7 @@ function Navbar({ user = null, onLogout }: NavbarProps) {
                 <Button
                   className="rounded-full "
                   onClick={() => setMobileMenuOpen(false)}
-                  render={<Link href="/register" />}
+                  render={<Link href="/sign-up" />}
                 >
                   Register
                 </Button>
