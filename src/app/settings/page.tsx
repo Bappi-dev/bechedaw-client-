@@ -1,0 +1,1 @@
+export default function SettingsPage() { return <section className="px-4 py-12 sm:px-6 lg:px-8"><div className="mx-auto max-w-2xl"><h1 className="text-3xl font-bold text-[#20352f]">Account Settings</h1><p className="mt-4 text-muted-foreground">Manage account security and notification preferences.</p></div></section>; }

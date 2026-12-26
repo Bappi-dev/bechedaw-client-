@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useEffect, useState, type FormEvent, type ChangeEvent } from "react"
 import {
   ArrowRight,
@@ -48,6 +49,7 @@ function readImageAsDataUrl(file: File) {
 }
 
 function SignUpPage() {
+  const router = useRouter()
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -66,6 +68,9 @@ function SignUpPage() {
       }
     }
   }, [imagePreview])
+
+
+
 
   function handleProfileImageChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0] ?? null
@@ -99,6 +104,8 @@ function SignUpPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    
+
     setErrorMessage("")
     setSuccessMessage("")
 
@@ -168,6 +175,8 @@ function SignUpPage() {
           : "Your account is active and ready. You can now log in."
       )
       setPassword("")
+      router.replace("/")
+      router.refresh()
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -182,8 +191,8 @@ function SignUpPage() {
   return (
     <section className="bg-[#faf9f5] px-4 py-12 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-7 text-center">
-          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-sm">
+        <div className="mb-7 animate-in fade-in slide-in-from-bottom-3 text-center duration-700 ease-out motion-reduce:animate-none">
+          <span className="mx-auto flex size-12 animate-in zoom-in-95 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-sm delay-100 duration-500 motion-reduce:animate-none">
             <ShoppingBag aria-hidden="true" className="size-6" />
           </span>
           <p className="mt-4 text-sm font-semibold tracking-wide text-teal-700">
@@ -197,7 +206,7 @@ function SignUpPage() {
           </p>
         </div>
 
-        <Card className="gap-0 border-0 bg-white p-0 shadow-sm ring-1 ring-[#20352f]/10">
+        <Card className="animate-in fade-in slide-in-from-bottom-4 gap-0 border-0 bg-white p-0 shadow-sm ring-1 ring-[#20352f]/10 delay-150 duration-700 ease-out motion-reduce:animate-none">
           <CardHeader className="px-6 pt-6 sm:px-8 sm:pt-8">
             <CardTitle className="text-xl font-semibold text-[#20352f]">
               Sign up
@@ -218,7 +227,7 @@ function SignUpPage() {
                 </legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label
-                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors focus-within:ring-2 focus-within:ring-teal-700 ${
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm focus-within:ring-2 focus-within:ring-teal-700 ${
                       role === "user"
                         ? "border-teal-700 bg-teal-50"
                         : "border-border hover:border-teal-700/50"
@@ -242,7 +251,7 @@ function SignUpPage() {
                     </span>
                   </label>
                   <label
-                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors focus-within:ring-2 focus-within:ring-teal-700 ${
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm focus-within:ring-2 focus-within:ring-teal-700 ${
                       role === "seller"
                         ? "border-teal-700 bg-teal-50"
                         : "border-border hover:border-teal-700/50"
@@ -342,17 +351,17 @@ function SignUpPage() {
                   type="file"
                 />
                 <label
-                  className="flex min-h-20 cursor-pointer items-center gap-4 rounded-xl border border-dashed border-border px-4 py-3 transition-colors hover:border-teal-700/60 hover:bg-teal-50/50 focus-within:ring-2 focus-within:ring-teal-700"
+                  className="flex min-h-20 cursor-pointer items-center gap-4 rounded-xl border border-dashed border-border px-4 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-700/60 hover:bg-teal-50/50 hover:shadow-sm focus-within:ring-2 focus-within:ring-teal-700"
                   htmlFor="signup-profile-image"
                 >
                   {imagePreview ? (
                     <Image
                       alt="Selected profile image preview"
-                      className="size-14 rounded-full object-cover"
                       height={56}
                       src={imagePreview}
                       unoptimized
                       width={56}
+                      className="size-14 animate-in fade-in zoom-in-90 rounded-full object-cover duration-300 motion-reduce:animate-none"
                     />
                   ) : (
                     <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -377,7 +386,7 @@ function SignUpPage() {
 
               {errorMessage ? (
                 <p
-                  className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+                  className="animate-in fade-in slide-in-from-top-2 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-sm text-destructive duration-300 motion-reduce:animate-none"
                   role="alert"
                 >
                   {errorMessage}
@@ -386,7 +395,7 @@ function SignUpPage() {
 
               {successMessage ? (
                 <div
-                  className="flex gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm leading-5 text-emerald-900"
+                  className="flex animate-in fade-in slide-in-from-top-2 gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm leading-5 text-emerald-900 duration-300 motion-reduce:animate-none"
                   role="status"
                 >
                   <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -401,7 +410,10 @@ function SignUpPage() {
               >
                 {isSubmitting ? (
                   <>
-                    <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                    <LoaderCircle
+                      aria-hidden="true"
+                      className="size-4 animate-spin motion-reduce:animate-none"
+                    />
                     Creating your account...
                   </>
                 ) : (
@@ -417,7 +429,7 @@ function SignUpPage() {
               Already have an account?{" "}
               <Link
                 className="font-semibold text-teal-700 underline-offset-4 hover:underline"
-                href="/sign-up"
+                href="/sign-in"
               >
                 Sign in
               </Link>

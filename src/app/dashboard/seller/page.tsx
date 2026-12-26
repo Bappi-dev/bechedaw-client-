@@ -1,0 +1,5 @@
+import Link from "next/link";
+export default function SellerDashboard() {
+  const links=[["Overview","/dashboard/seller"],["My Listings","/dashboard/seller/listings"],["Create Listing","/dashboard/seller/listings/create"],["My Sales","/dashboard/seller/sales"],["My Purchases","/dashboard/seller/purchases"],["Profile","/dashboard/seller/profile"]];
+  return <section className="min-h-[65vh] bg-[#faf9f5] px-4 py-10 sm:px-6 lg:px-8"><div className="mx-auto max-w-7xl"><h1 className="text-3xl font-bold text-[#20352f]">Seller Dashboard</h1><div className="mt-7 grid gap-4 md:grid-cols-[220px_1fr]"><aside className="rounded-2xl border bg-white p-3">{links.map(([label,href])=> <Link className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-[#e2eee8]" href={href} key={href}>{label}</Link>)}</aside><main className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{["Listings","Pending","Orders","Revenue"].map((label)=><div className="rounded-2xl border bg-white p-5" key={label}><p className="text-sm text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-bold text-teal-800">0</p></div>)}</main></div></div></section>;
+}

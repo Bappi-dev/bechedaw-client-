@@ -2,26 +2,32 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
-const client = new MongoClient("mongodb://localhost:27017/database");
-const db = client.db();
+const client = new MongoClient(
+  process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/database"
+);
+await client.connect();
+const db = client.db('bechedaw');
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
+    transaction: false,
   }),
   user: {
     additionalFields: {
       role: {
-        type: ["user", "seller"],
+        type: ["admin", "user", "seller"],
         required: true,
         defaultValue: "user",
       },
       sellerStatus: {
-        type: ["active", "pending"],
+        type: ["pending", "approved", "rejected"],
         required: true,
-        defaultValue: "active",
+        defaultValue: "approved",
         input: false,
       },
+      phone: { type: "string", required: false },
+      address: { type: "string", required: false },
     },
   },
   databaseHooks: {
@@ -34,7 +40,7 @@ export const auth = betterAuth({
             data: {
               ...user,
               role,
-              sellerStatus: role === "seller" ? "pending" : "active",
+              sellerStatus: role === "seller" ? "pending" : "approved",
             },
           }
         },

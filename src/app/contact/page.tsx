@@ -1,0 +1,3 @@
+export default function ContactPage() {
+  return <section className="bg-[#faf9f5] px-4 py-16 sm:px-6 lg:px-8"><div className="mx-auto max-w-xl rounded-2xl border bg-white p-7"><h1 className="text-3xl font-bold text-[#20352f]">Contact us</h1><form className="mt-6 space-y-4"><input className="h-11 w-full rounded-lg border px-3" placeholder="Your name" /><input className="h-11 w-full rounded-lg border px-3" placeholder="Email address" type="email" /><textarea className="min-h-32 w-full rounded-lg border p-3" placeholder="How can we help?" /><button className="h-11 w-full rounded-lg bg-teal-700 font-bold text-white" type="button">Send message</button></form></div></section>;
+}

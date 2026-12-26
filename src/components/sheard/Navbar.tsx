@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
   ChevronDown,
   CircleUserRound,
@@ -15,10 +16,12 @@ import {
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
+import { authClient } from "@/lib/auth-client"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -28,11 +31,13 @@ type NavbarUser = {
   name: string
   email?: string
   imageUrl?: string
+  role?: "admin" | "user" | "seller"
+  sellerStatus?: "pending" | "approved" | "rejected"
 }
 
 type NavbarProps = {
   user?: NavbarUser | null
-  onLogout?: () => void
+  onLogout?: () => void | Promise<void>
 }
 
 const navigationLinks = [
@@ -73,10 +78,15 @@ function SearchBar() {
 function UserMenu({
   user,
   onLogout,
+  isLoggingOut,
+  logoutError,
 }: {
   user: NavbarUser
-  onLogout?: () => void
+  onLogout: () => void
+  isLoggingOut: boolean
+  logoutError: string
 }) {
+  const [menuOpen, setMenuOpen] = useState(false)
   const initials = user.name
     .split(" ")
     .map((part) => part[0])
@@ -84,11 +94,20 @@ function UserMenu({
     .slice(0, 2)
     .toUpperCase()
 
+  const dashboardHref =
+    user.role === "admin"
+      ? "/dashboard/admin"
+      : user.role === "seller"
+        ? "/dashboard/seller"
+        : "/dashboard/user"
+
   return (
-    <DropdownMenu>
+    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
       <DropdownMenuTrigger
         aria-label={`Open ${user.name}'s account menu`}
         className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        nativeButton
+        type="button"
       >
         <Avatar>
           {user.imageUrl ? <AvatarImage alt={user.name} src={user.imageUrl} /> : null}
@@ -99,16 +118,28 @@ function UserMenu({
         </span>
         <ChevronDown aria-hidden="true" className="hidden size-4 text-muted-foreground sm:block" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>
-          <span className="block truncate">{user.name}</span>
-          {user.email ? (
-            <span className="mt-1 block truncate text-xs font-normal text-muted-foreground">
-              {user.email}
-            </span>
-          ) : null}
-        </DropdownMenuLabel>
+      <DropdownMenuContent align="end" sideOffset={8} className="w-56 bg-white">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            <span className="block truncate">{user.name}</span>
+            {user.email ? (
+              <span className="mt-1 block truncate text-xs font-normal text-muted-foreground">
+                {user.email}
+              </span>
+            ) : null}
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link href={dashboardHref} />}>
+          <CircleUserRound aria-hidden="true" />
+          Dashboard
+        </DropdownMenuItem>
+        {user.role === "seller" && user.sellerStatus === "approved" ? (
+          <DropdownMenuItem render={<Link href="/dashboard/seller/listings" />}>
+            <ShoppingBag aria-hidden="true" />
+            My listings
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem render={<Link href="/profile" />}>
           <CircleUserRound aria-hidden="true" />
           My profile
@@ -118,17 +149,88 @@ function UserMenu({
           Account settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={onLogout} variant="destructive">
+        <DropdownMenuItem
+          disabled={isLoggingOut}
+          onClick={onLogout}
+          variant="destructive"
+        >
           <LogOut aria-hidden="true" />
-          Log out
+          {isLoggingOut ? "Logging out..." : "Log out"}
         </DropdownMenuItem>
+        {logoutError ? (
+          <p className="px-2 py-1 text-xs text-destructive" role="alert">
+            {logoutError}
+          </p>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   )
 }
 
-function Navbar({ user = null, onLogout }: NavbarProps) {
+function Navbar({ user, onLogout }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState("")
+  const router = useRouter()
+  const { data: session, isPending: isSessionPending } = authClient.useSession()
+  const sessionUser = session?.user
+    ? {
+        name: session.user.name,
+        email: session.user.email,
+        imageUrl: session.user.image ?? undefined,
+        role:
+          "role" in session.user &&
+          (session.user.role === "admin" ||
+            session.user.role === "seller" ||
+            session.user.role === "user")
+            ? session.user.role === "admin"
+              ? ("admin" as const)
+              : session.user.role === "seller"
+                ? ("seller" as const)
+                : ("user" as const)
+            : "user",
+        sellerStatus:
+          "sellerStatus" in session.user &&
+          (session.user.sellerStatus === "pending" ||
+            session.user.sellerStatus === "approved" ||
+            session.user.sellerStatus === "rejected")
+            ? session.user.sellerStatus === "pending"
+              ? ("pending" as const)
+              : session.user.sellerStatus === "approved"
+                ? ("approved" as const)
+                : ("rejected" as const)
+            : "approved",
+      }
+    : null
+  const currentUser = user === undefined ? sessionUser : user
+
+  async function handleLogout() {
+    setLogoutError("")
+    setIsLoggingOut(true)
+
+    try {
+      if (onLogout) {
+        await onLogout()
+      } else {
+        const { error } = await authClient.signOut()
+        if (error) {
+          setLogoutError(error.message || "We couldn't log you out. Please try again.")
+          return
+        }
+      }
+
+      setMobileMenuOpen(false)
+      router.refresh()
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error
+          ? error.message
+          : "We couldn't log you out. Please try again."
+      )
+    } finally {
+      setIsLoggingOut(false)
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
@@ -164,11 +266,16 @@ function Navbar({ user = null, onLogout }: NavbarProps) {
         </div>
 
         <div className="hidden items-center gap-2 xl:flex">
-          {user ? (
-            <UserMenu onLogout={onLogout} user={user} />
+          {isSessionPending && user === undefined ? null : currentUser ? (
+            <UserMenu
+              isLoggingOut={isLoggingOut}
+              logoutError={logoutError}
+              onLogout={() => void handleLogout()}
+              user={currentUser}
+            />
           ) : (
             <>
-              <Button className="font-bold text-md" render={<Link href="/login" />} variant="ghost">
+              <Button className="font-bold text-md" render={<Link href="/sign-in" />} variant="ghost">
                 Log in
               </Button>
               <Button className="rounded-full text-md bg-green-600 font-bold py-2 px-5" render={<Link href="/sign-up" />}>
@@ -179,7 +286,14 @@ function Navbar({ user = null, onLogout }: NavbarProps) {
         </div>
 
         <div className="flex items-center gap-2 xl:hidden">
-          {user ? <UserMenu onLogout={onLogout} user={user} /> : null}
+          {currentUser ? (
+            <UserMenu
+              isLoggingOut={isLoggingOut}
+              logoutError={logoutError}
+              onLogout={() => void handleLogout()}
+              user={currentUser}
+            />
+          ) : null}
           <Button
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -207,12 +321,12 @@ function Navbar({ user = null, onLogout }: NavbarProps) {
                 </Link>
               ))}
             </nav>
-            {!user ? (
+            {!currentUser && !(isSessionPending && user === undefined) ? (
               <div className="grid grid-cols-2 gap-2 border-t pt-4">
                 <Button
                   className="rounded-full"
                   onClick={() => setMobileMenuOpen(false)}
-                  render={<Link href="/login" />}
+                  render={<Link href="/sign-in" />}
                   variant="outline"
                 >
                   Log in
